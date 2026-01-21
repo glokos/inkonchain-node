@@ -24,16 +24,28 @@ echo "Initializing via download..."
 # Fix OP link with hardcoded official OP snapshot
 echo "Fetching download link..."
 
+# Determine snapshot type based on NODE_TYPE
 if [ "$NODE_TYPE" = "archive" ]; then
-  if [ "$NETWORK_NAME" = "ink-sepolia" ]; then
-    SNAPSHOT_FILENAME=$(curl -s https://storage.googleapis.com/raas-op-geth-snapshots-d2a56/datadir-archive/latest)
-    BEDROCK_TAR_DOWNLOAD="https://storage.googleapis.com/raas-op-geth-snapshots-d2a56/datadir-archive/$SNAPSHOT_FILENAME"
-    echo "Using snapshot file: $SNAPSHOT_FILENAME"
-  elif [ "$NETWORK_NAME" = "ink-mainnet" ]; then
-    SNAPSHOT_FILENAME=$(curl -s https://storage.googleapis.com/raas-op-geth-snapshots-e2025/datadir-archive/latest)
-    BEDROCK_TAR_DOWNLOAD="https://storage.googleapis.com/raas-op-geth-snapshots-e2025/datadir-archive/$SNAPSHOT_FILENAME"
-    echo "Using snapshot file: $SNAPSHOT_FILENAME"
-  fi
+  SNAPSHOT_TYPE="datadir-archival"
+elif [ "$NODE_TYPE" = "full" ]; then
+  SNAPSHOT_TYPE="datadir-full"
+else
+  echo "Error: Unknown NODE_TYPE '$NODE_TYPE'. Must be 'archive' or 'full'."
+  exit 1
+fi
+
+# Download snapshot for the appropriate network
+if [ "$NETWORK_NAME" = "ink-sepolia" ]; then
+  SNAPSHOT_FILENAME=$(curl -s https://storage.googleapis.com/raas-op-geth-snapshots-d2a56/$SNAPSHOT_TYPE/latest)
+  BEDROCK_TAR_DOWNLOAD="https://storage.googleapis.com/raas-op-geth-snapshots-d2a56/$SNAPSHOT_TYPE/$SNAPSHOT_FILENAME"
+  echo "Using $NODE_TYPE snapshot file: $SNAPSHOT_FILENAME"
+elif [ "$NETWORK_NAME" = "ink-mainnet" ]; then
+  SNAPSHOT_FILENAME=$(curl -s https://storage.googleapis.com/raas-op-geth-snapshots-e2025/$SNAPSHOT_TYPE/latest)
+  BEDROCK_TAR_DOWNLOAD="https://storage.googleapis.com/raas-op-geth-snapshots-e2025/$SNAPSHOT_TYPE/$SNAPSHOT_FILENAME"
+  echo "Using $NODE_TYPE snapshot file: $SNAPSHOT_FILENAME"
+else
+  echo "Error: Unknown NETWORK_NAME '$NETWORK_NAME'. Must be 'ink-sepolia' or 'ink-mainnet'."
+  exit 1
 fi
 
 if [ -n "$BEDROCK_TAR_DOWNLOAD" ]; then
